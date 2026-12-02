@@ -49,7 +49,7 @@ export function MedicinesList({
   function openAddModal() {
     setEditingMed(null);
     setMName('');
-    setMSku(`VMA-${Math.floor(1000 + Math.random() * 9000)}`);
+    setMSku('');
     setMGroupId(groups[0]?.id ?? '__new__');
     setMNewGroup('');
     setMPack('');
@@ -423,6 +423,7 @@ export function MedicinesList({
                   <Label>SKU / Code *</Label>
                   <Input
                     required
+                    placeholder="e.g., VMA-PCM-500"
                     value={mSku}
                     onChange={(e) => setMSku(e.target.value.toUpperCase())}
                   />

@@ -33,7 +33,12 @@ function QrPreview({ url }: { url: string }) {
   const [dataUrl, setDataUrl] = useState<string>('');
 
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 220, margin: 2, color: { dark: '#064e3b', light: '#ffffff' } })
+    QRCode.toDataURL(url, {
+      width: 240,
+      margin: 3,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#064e3b', light: '#ffffff' },
+    })
       .then(setDataUrl)
       .catch(() => setDataUrl(''));
   }, [url]);

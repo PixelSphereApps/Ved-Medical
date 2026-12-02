@@ -19,16 +19,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SiteFooter } from '@/components/layout/site-footer';
 
-const AVAILABILITY_BADGE: Record<
-  string,
-  { label: string; variant: 'default' | 'warning' | 'destructive' | 'teal' }
-> = {
-  in_stock: { label: 'In Stock', variant: 'default' },
-  low_stock: { label: 'Limited Stock', variant: 'warning' },
-  out_of_stock: { label: 'Out of Stock', variant: 'destructive' },
-  on_request: { label: 'Available on Request', variant: 'teal' },
-};
-
 export function PublicCatalogueView({
   data,
 }: {
@@ -126,17 +116,17 @@ export function PublicCatalogueView({
           <div className="relative flex-1">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Search medicine, generic name, manufacturer..."
+              placeholder="Search medicine, generic name, company..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9"
+              className="pl-9 h-9"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-3 sm:flex gap-2">
             <Select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="flex-1 sm:w-44"
+              className="col-span-2 sm:w-44"
             >
               <option value="all">All Categories</option>
               {groups.map((g) => (
@@ -148,7 +138,7 @@ export function PublicCatalogueView({
             <Select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as 'asc' | 'desc')}
-              className="w-28"
+              className="col-span-1 sm:w-28"
             >
               <option value="asc">A → Z</option>
               <option value="desc">Z → A</option>
@@ -186,64 +176,60 @@ export function PublicCatalogueView({
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {filtered.map((m) => {
-              const avail =
-                AVAILABILITY_BADGE[m.availability] ?? AVAILABILITY_BADGE.in_stock;
-              return (
-                <Card key={m.id} className="overflow-hidden">
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h2 className="text-sm font-bold text-slate-900 leading-snug">
-                          {m.name}
-                        </h2>
-                        {m.generic_name && (
-                          <p className="text-xs text-slate-600 mt-0.5">
-                            {m.generic_name}
-                          </p>
-                        )}
-                      </div>
-                      <Badge variant={avail.variant} className="shrink-0">
-                        {avail.label}
-                      </Badge>
+            {filtered.map((m) => (
+              <Card key={m.id} className="overflow-hidden">
+                <CardContent className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-bold text-slate-900 leading-snug">
+                        {m.name}
+                      </h2>
+                      {m.generic_name && (
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          {m.generic_name}
+                        </p>
+                      )}
                     </div>
+                    <Badge variant="outline" className="shrink-0 text-[11px]">
+                      {m.group_name}
+                    </Badge>
+                  </div>
 
-                    <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
-                      <Badge variant="outline">{m.group_name}</Badge>
+                  {(m.strength || m.pack_size || m.manufacturer) && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
                       {m.strength && <Badge variant="secondary">{m.strength}</Badge>}
                       {m.pack_size && (
                         <Badge variant="secondary">Pack: {m.pack_size}</Badge>
                       )}
-                    </div>
-
-                    {m.manufacturer && (
-                      <div className="text-xs text-slate-500">
-                        Mfr: <span className="font-medium text-slate-700">{m.manufacturer}</span>
-                      </div>
-                    )}
-
-                    <div className="flex items-baseline justify-between border-t border-slate-100 pt-2.5">
-                      <div>
-                        <span className="text-[11px] text-slate-500 block">
-                          Hospital Rate ({m.unit})
+                      {m.manufacturer && (
+                        <span className="text-slate-500">
+                          &middot; {m.manufacturer}
                         </span>
-                        <span className="text-lg font-bold text-emerald-900">
-                          {formatINR(m.selling_price)}
-                        </span>
-                      </div>
-                      {m.mrp !== null && (
-                        <div className="text-right">
-                          <span className="text-[11px] text-slate-400 block">MRP</span>
-                          <span className="text-xs font-medium text-slate-600">
-                            {formatINR(m.mrp)}
-                          </span>
-                        </div>
                       )}
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  )}
+
+                  <div className="flex items-baseline justify-between border-t border-slate-100 pt-2.5">
+                    <div>
+                      <span className="text-[11px] text-slate-500 block">
+                        Hospital Rate ({m.unit})
+                      </span>
+                      <span className="text-lg font-bold text-emerald-900">
+                        {formatINR(m.selling_price)}
+                      </span>
+                    </div>
+                    {m.mrp !== null && (
+                      <div className="text-right">
+                        <span className="text-[11px] text-slate-400 block">MRP</span>
+                        <span className="text-xs font-medium text-slate-600">
+                          {formatINR(m.mrp)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         )}
       </main>
