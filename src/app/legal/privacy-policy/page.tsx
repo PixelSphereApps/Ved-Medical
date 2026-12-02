@@ -66,7 +66,11 @@ export default function PrivacyPolicyPage() {
         <h2 className="text-base font-semibold text-emerald-950">4. Contact</h2>
         <p>
           For any questions regarding your hospital&apos;s data or catalogue access, please contact{' '}
-          <strong>Ved Medical Agency</strong>, Bhadohi, Uttar Pradesh – 221409.
+          <strong>Ved Medical Agency</strong>, Bhadohi, Uttar Pradesh – 221409 (Phone:{' '}
+          <a href="tel:+919696485947" className="text-teal-700 hover:underline">
+            +91 9696485947
+          </a>
+          ).
         </p>
       </section>
     </article>

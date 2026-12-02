@@ -258,10 +258,13 @@ export function PublicCatalogueView({
               </div>
               <div>Pharmaceutical Distributors &middot; Bhadohi, Uttar Pradesh – 221409</div>
             </div>
-            <div className="inline-flex items-center gap-1.5 text-teal-700 font-medium">
+            <a
+              href="tel:+919696485947"
+              className="inline-flex items-center gap-1.5 text-teal-700 font-semibold hover:underline"
+            >
               <Phone className="h-3.5 w-3.5" />
-              <span>Contact Agency Office for Orders &amp; Inquiries</span>
-            </div>
+              <span>+91 9696485947 (Orders &amp; Inquiries)</span>
+            </a>
           </div>
 
           <div className="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">

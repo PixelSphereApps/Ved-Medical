@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Save } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Plus, Save } from 'lucide-react';
 import type { Hospital, HospitalGroup } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
 import { generatePublicToken } from '@/lib/utils';
@@ -12,7 +12,7 @@ import { Input, Label, Select, Textarea } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function HospitalForm({
-  groups,
+  groups: initialGroups,
   hospital,
   canManage,
 }: {
@@ -23,11 +23,13 @@ export function HospitalForm({
   const router = useRouter();
   const isEdit = Boolean(hospital);
 
+  const [groups, setGroups] = useState<HospitalGroup[]>(initialGroups);
   const [hospitalCode, setHospitalCode] = useState(hospital?.hospital_code ?? '');
   const [name, setName] = useState(hospital?.name ?? '');
   const [groupId, setGroupId] = useState(
-    hospital?.hospital_group_id ?? groups[0]?.id ?? ''
+    hospital?.hospital_group_id ?? initialGroups[0]?.id ?? '__new__'
   );
+  const [newGroupName, setNewGroupName] = useState('');
   const [contactPerson, setContactPerson] = useState(hospital?.contact_person ?? '');
   const [address, setAddress] = useState(hospital?.address ?? '');
   const [city, setCity] = useState(hospital?.city ?? 'Bhadohi');
@@ -47,29 +49,54 @@ export function HospitalForm({
     setError(null);
     setSuccess(null);
 
-    const parsed = hospitalSchema.safeParse({
-      hospital_code: hospitalCode.toUpperCase(),
-      name,
-      hospital_group_id: groupId,
-      contact_person: contactPerson || null,
-      address: address || null,
-      city: city || null,
-      pin_code: pinCode || null,
-      phone: phone || null,
-      email: email || null,
-      notes: notes || null,
-      is_active: isActive,
-    });
-
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Invalid hospital data.');
-      return;
-    }
-
     setSaving(true);
     const supabase = createClient();
 
     try {
+      let resolvedGroupId = groupId;
+
+      if (groupId === '__new__' || !resolvedGroupId) {
+        const gName = newGroupName.trim();
+        if (gName.length < 2) {
+          throw new Error('Please enter a Hospital Group name (at least 2 characters).');
+        }
+        const existing = groups.find(
+          (g) => g.name.toLowerCase() === gName.toLowerCase()
+        );
+        if (existing) {
+          resolvedGroupId = existing.id;
+        } else {
+          const { data: createdGroup, error: gErr } = await supabase
+            .from('hospital_groups')
+            .insert({ name: gName })
+            .select()
+            .single();
+          if (gErr) throw gErr;
+          resolvedGroupId = createdGroup.id;
+          setGroups((prev) => [...prev, createdGroup as HospitalGroup]);
+          setGroupId(createdGroup.id);
+          setNewGroupName('');
+        }
+      }
+
+      const parsed = hospitalSchema.safeParse({
+        hospital_code: hospitalCode.toUpperCase(),
+        name,
+        hospital_group_id: resolvedGroupId,
+        contact_person: contactPerson || null,
+        address: address || null,
+        city: city || null,
+        pin_code: pinCode || null,
+        phone: phone || null,
+        email: email || null,
+        notes: notes || null,
+        is_active: isActive,
+      });
+
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues[0]?.message ?? 'Invalid hospital data.');
+      }
+
       if (isEdit && hospital) {
         const { error: dbErr } = await supabase
           .from('hospitals')
@@ -98,7 +125,6 @@ export function HospitalForm({
           throw dbErr;
         }
 
-        // Automatically create an active QR catalogue token when hospital is created active
         if (inserted && parsed.data.is_active) {
           await supabase.from('hospital_catalogues').insert({
             hospital_id: inserted.id,
@@ -137,7 +163,7 @@ export function HospitalForm({
         <CardHeader>
           <CardTitle>Hospital Information</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="h-name">Hospital Name *</Label>
             <Input
@@ -161,22 +187,57 @@ export function HospitalForm({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="h-group">Hospital Group *</Label>
-            <Select
-              id="h-group"
-              required
-              disabled={!canManage}
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-            >
-              <option value="">Select group...</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </Select>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="h-group">Hospital Group *</Label>
+              {canManage && groupId !== '__new__' && (
+                <button
+                  type="button"
+                  onClick={() => setGroupId('__new__')}
+                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-teal-700 hover:underline cursor-pointer"
+                >
+                  <Plus className="h-3 w-3" /> New Group
+                </button>
+              )}
+            </div>
+            {groupId === '__new__' ? (
+              <div className="flex gap-1.5">
+                <Input
+                  id="h-group-new"
+                  required
+                  disabled={!canManage}
+                  placeholder="e.g., Private Hospitals"
+                  value={newGroupName}
+                  onChange={(e) => setNewGroupName(e.target.value)}
+                />
+                {groups.length > 0 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setGroupId(groups[0].id)}
+                  >
+                    Select
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <Select
+                id="h-group"
+                required
+                disabled={!canManage}
+                value={groupId}
+                onChange={(e) => setGroupId(e.target.value)}
+              >
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+                <option value="__new__">+ Create New Group</option>
+              </Select>
+            )}
           </div>
+
           <div className="space-y-1.5">
             <Label htmlFor="h-contact">Contact Person</Label>
             <Input
@@ -203,19 +264,23 @@ export function HospitalForm({
               id="h-email"
               type="email"
               disabled={!canManage}
+              placeholder="hospital@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="space-y-1.5 sm:col-span-2">
+
+          <div className="space-y-1.5 md:col-span-3">
             <Label htmlFor="h-address">Address</Label>
             <Input
               id="h-address"
               disabled={!canManage}
+              placeholder="Street / Road / Landmark"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
           </div>
+
           <div className="space-y-1.5">
             <Label htmlFor="h-city">City</Label>
             <Input
@@ -246,7 +311,8 @@ export function HospitalForm({
               <option value="inactive">Archived / Inactive</option>
             </Select>
           </div>
-          <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+
+          <div className="space-y-1.5 md:col-span-3">
             <Label htmlFor="h-notes">Internal Notes (Never shown on public QR)</Label>
             <Textarea
               id="h-notes"

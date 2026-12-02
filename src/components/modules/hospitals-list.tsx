@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Plus, Eye, Archive, RotateCcw } from 'lucide-react';
+import { Search, Plus, Eye, Archive, RotateCcw, Building2 } from 'lucide-react';
 import type { Hospital, HospitalGroup } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -95,12 +95,20 @@ export function HospitalsList({
         </div>
 
         {canManage && (
-          <Link href="/hospitals/add">
-            <Button>
-              <Plus className="h-4 w-4" />
-              Add Hospital
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/hospital-groups">
+              <Button variant="outline">
+                <Building2 className="h-4 w-4" />
+                Hospital Groups
+              </Button>
+            </Link>
+            <Link href="/hospitals/add">
+              <Button>
+                <Plus className="h-4 w-4" />
+                Add Hospital
+              </Button>
+            </Link>
+          </div>
         )}
       </div>
 

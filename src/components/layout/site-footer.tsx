@@ -8,6 +8,10 @@ export function SiteFooter() {
           <span className="font-semibold text-emerald-950">Ved Medical Agency</span>
           <span className="mx-1.5 text-slate-300">&middot;</span>
           <span>Bhadohi, Uttar Pradesh – 221409</span>
+          <span className="mx-1.5 text-slate-300">&middot;</span>
+          <a href="tel:+919696485947" className="hover:text-teal-700 hover:underline">
+            +91 9696485947
+          </a>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
