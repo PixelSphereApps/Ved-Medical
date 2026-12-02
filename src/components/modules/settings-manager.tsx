@@ -92,7 +92,7 @@ export function SettingsManager({
             Create Staff / Admin Account
           </CardTitle>
           <CardDescription>
-            Requires SUPABASE_SERVICE_ROLE_KEY configured on the server.
+            Add a new employee or owner account for Ved Medical Agency.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -43,21 +43,13 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    title: 'Operations',
+    title: 'Core',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'Medicines', href: '/medicines', icon: Pill },
-      { label: 'Medicine Groups', href: '/medicine-groups', icon: FolderTree },
-      { label: 'Inventory', href: '/inventory', icon: Boxes },
-    ],
-  },
-  {
-    title: 'Hospitals & Pricing',
-    items: [
+      { label: 'Medicines (CP / SP / MRP)', href: '/medicines', icon: Pill },
       { label: 'Hospitals', href: '/hospitals', icon: Hospital },
-      { label: 'Hospital Groups', href: '/hospital-groups', icon: Building2 },
       {
-        label: 'Pricing Matrix',
+        label: 'Hospital Pricing',
         href: '/pricing',
         icon: IndianRupee,
         permission: 'can_manage_pricing',
@@ -78,12 +70,6 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/bulk-import',
         icon: FileSpreadsheet,
         permission: 'can_import_bulk',
-      },
-      {
-        label: 'Reports',
-        href: '/reports',
-        icon: BarChart3,
-        permission: 'can_view_reports',
       },
       {
         label: 'Settings',

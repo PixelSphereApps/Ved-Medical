@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -50,7 +51,7 @@ export async function createClient(): Promise<SupabaseClient> {
   });
 }
 
-export async function getCurrentStaffProfile(): Promise<Profile | null> {
+export const getCurrentStaffProfile = cache(async (): Promise<Profile | null> => {
   if (!isSupabaseConfigured() && !isLocalDemoMode()) return null;
 
   const supabase = await createClient();
@@ -68,4 +69,4 @@ export async function getCurrentStaffProfile(): Promise<Profile | null> {
 
   if (!profile || !profile.is_active) return null;
   return profile as Profile;
-}
+});

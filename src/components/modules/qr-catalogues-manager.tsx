@@ -196,7 +196,6 @@ export function QrCataloguesManager({
     }
 
     setBusyId(null);
-    router.refresh();
   }
 
   return (
