@@ -125,11 +125,11 @@ export function QrCataloguesManager({
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     doc.setFontSize(18);
     doc.setTextColor(6, 78, 59);
-    doc.text('Ved Medical Agency', 105, 30, { align: 'center' });
+    doc.text('Medicine Sphere', 105, 30, { align: 'center' });
 
     doc.setFontSize(11);
     doc.setTextColor(71, 85, 105);
-    doc.text('Bhadohi, Uttar Pradesh – 221409, India', 105, 38, { align: 'center' });
+    doc.text('by Pixel Sphere · Hospital Rate Catalogue', 105, 38, { align: 'center' });
 
     doc.setDrawColor(203, 213, 225);
     doc.line(30, 45, 180, 45);
@@ -160,7 +160,7 @@ export function QrCataloguesManager({
   function shareWhatsApp(h: HospitalWithQr) {
     if (!h.catalogue) return;
     const url = getCatalogueUrl(h.catalogue.public_token);
-    const text = `Hello ${h.name},\n\nView your personalised medicine catalogue & latest approved prices from *Ved Medical Agency (Bhadohi, UP)*:\n${url}`;
+    const text = `Hello ${h.name},\n\nView your personalised medicine catalogue & latest approved prices on *Medicine Sphere by Pixel Sphere*:\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   }
 

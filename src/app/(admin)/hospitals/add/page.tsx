@@ -18,13 +18,6 @@ export default async function AddHospitalPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Add Hospital</h1>
-        <p className="text-sm text-slate-500">
-          Register a new hospital and automatically provision its QR catalogue link.
-        </p>
-      </div>
-
       <HospitalForm groups={(groups ?? []) as HospitalGroup[]} canManage={canManage} />
     </div>
   );

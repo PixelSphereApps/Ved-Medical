@@ -102,7 +102,7 @@ export function BulkImportManager({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ved-medical-medicine-import-template.xlsx';
+    a.download = 'medicine-sphere-import-template.xlsx';
     a.click();
     URL.revokeObjectURL(url);
   }

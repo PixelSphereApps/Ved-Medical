@@ -20,15 +20,6 @@ export default async function BulkImportPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Bulk Medicine Import
-        </h1>
-        <p className="text-sm text-slate-500">
-          Upload Excel (.xlsx) or CSV files to validate and import medicines in bulk.
-        </p>
-      </div>
-
       <BulkImportManager
         existingSkus={(medicines ?? []).map((m) => m.sku)}
         groups={(groups ?? []) as MedicineGroup[]}

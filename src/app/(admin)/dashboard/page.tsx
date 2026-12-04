@@ -64,19 +64,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Ved Medical Agency
-          </h1>
-          <p className="text-sm text-slate-500">
-            Medicine prices (CP, SP, MRP) and hospital-wise QR catalogues.
-          </p>
-        </div>
-        {!canViewCost && (
+      {!canViewCost && (
+        <div className="flex justify-end">
           <Badge variant="secondary">Staff View (CP Hidden)</Badge>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       {quickActions.length > 0 && (

@@ -24,15 +24,6 @@ export default async function MedicineGroupsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Medicine Groups &amp; Categories
-        </h1>
-        <p className="text-sm text-slate-500">
-          Organise medicines into custom categories and optional subcategories.
-        </p>
-      </div>
-
       <MedicineGroupsManager initialGroups={enriched} canManage={canManage} />
     </div>
   );

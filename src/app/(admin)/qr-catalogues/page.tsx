@@ -30,15 +30,6 @@ export default async function QrCataloguesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Hospital QR Catalogues
-        </h1>
-        <p className="text-sm text-slate-500">
-          Generate, download (PNG/PDF), share via WhatsApp, or revoke hospital-specific QR links.
-        </p>
-      </div>
-
       <QrCataloguesManager
         initialHospitals={enriched}
         appUrl={process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}

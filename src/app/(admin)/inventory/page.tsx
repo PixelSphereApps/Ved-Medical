@@ -26,15 +26,6 @@ export default async function InventoryPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Inventory Management
-        </h1>
-        <p className="text-sm text-slate-500">
-          Track stock purchases, sales, damaged/expired items, and low-stock alerts.
-        </p>
-      </div>
-
       <InventoryManager
         medicines={(medicines ?? []) as InventoryMedicineItem[]}
         initialMovements={(movements ?? []) as unknown as StockMovement[]}

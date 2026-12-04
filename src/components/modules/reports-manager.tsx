@@ -208,7 +208,7 @@ export function ReportsManager({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ved-medical-${report}.xlsx`;
+    a.download = `medicine-sphere-${report}.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -227,7 +227,7 @@ export function ReportsManager({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ved-medical-${report}.csv`;
+    a.download = `medicine-sphere-${report}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

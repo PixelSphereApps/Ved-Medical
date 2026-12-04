@@ -32,8 +32,8 @@ export function HospitalForm({
   const [newGroupName, setNewGroupName] = useState('');
   const [contactPerson, setContactPerson] = useState(hospital?.contact_person ?? '');
   const [address, setAddress] = useState(hospital?.address ?? '');
-  const [city, setCity] = useState(hospital?.city ?? 'Bhadohi');
-  const [pinCode, setPinCode] = useState(hospital?.pin_code ?? '221409');
+  const [city, setCity] = useState(hospital?.city ?? '');
+  const [pinCode, setPinCode] = useState(hospital?.pin_code ?? '');
   const [phone, setPhone] = useState(hospital?.phone ?? '');
   const [email, setEmail] = useState(hospital?.email ?? '');
   const [notes, setNotes] = useState(hospital?.notes ?? '');
@@ -170,7 +170,7 @@ export function HospitalForm({
               id="h-name"
               required
               disabled={!canManage}
-              placeholder="e.g., City Hospital Bhadohi"
+              placeholder="e.g., City Care Hospital"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

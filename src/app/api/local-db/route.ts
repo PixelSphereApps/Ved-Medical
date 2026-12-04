@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     );
     if (!profile) {
       return NextResponse.json(
-        { error: 'Invalid credentials. Try admin@vedmedical.in or staff@vedmedical.in' },
+        { error: 'Invalid credentials. Try admin@medicinesphere.app or staff@medicinesphere.app' },
         { status: 401 }
       );
     }

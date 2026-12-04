@@ -18,13 +18,6 @@ export default async function HospitalsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Hospitals</h1>
-        <p className="text-sm text-slate-500">
-          Manage hospitals, group assignments, customised pricing, and QR catalogues.
-        </p>
-      </div>
-
       <HospitalsList
         initialHospitals={(hospitals ?? []) as unknown as Hospital[]}
         groups={(groups ?? []) as HospitalGroup[]}

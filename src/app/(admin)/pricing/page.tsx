@@ -45,15 +45,6 @@ export default async function PricingPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Pricing Management
-        </h1>
-        <p className="text-sm text-slate-500">
-          Configure default, hospital-group, and individual hospital selling prices in ₹ (INR).
-        </p>
-      </div>
-
       <PricingManager
         medicines={(medicines ?? []) as PricingMedicineRow[]}
         hospitalGroups={(hospitalGroups ?? []) as HospitalGroup[]}

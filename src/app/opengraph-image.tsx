@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Ved Medical Agency – Medical Distribution & QR Catalogue';
+export const alt = 'Medicine Sphere by Pixel Sphere – Medical Distribution & QR Catalogue';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -39,20 +39,20 @@ export default function OpenGraphImage() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: '20px', color: '#99F6E4', fontWeight: 600 }}>
-              PHARMACEUTICAL DISTRIBUTION
+              PHARMACEUTICAL DISTRIBUTION PLATFORM
             </span>
             <span style={{ fontSize: '24px', color: '#FFFFFF', fontWeight: 700 }}>
-              Bhadohi, Uttar Pradesh – 221409
+              By Pixel Sphere
             </span>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ fontSize: '64px', fontWeight: 800, lineHeight: 1.1 }}>
-            Ved Medical Agency
+            Medicine Sphere
           </div>
           <div style={{ fontSize: '30px', color: '#CCFBF1', maxWidth: '900px' }}>
-            Hospital-Wise Medicine Rate List, Inventory &amp; QR Catalogue Management System
+            Hospital-Wise Medicine Rate List, Tiered Pricing &amp; QR Catalogue Platform
           </div>
         </div>
 

@@ -20,13 +20,6 @@ export default async function MedicinesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Medicines</h1>
-        <p className="text-sm text-slate-500">
-          Manage pharmaceutical products, default selling prices, and stock levels.
-        </p>
-      </div>
-
       <MedicinesList
         initialMedicines={(medicines ?? []) as unknown as Medicine[]}
         groups={(groups ?? []) as MedicineGroup[]}

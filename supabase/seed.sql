@@ -1,4 +1,4 @@
--- Development-only sample seed data for Ved Medical Agency (Bhadohi, UP - 221409)
+-- Development-only sample seed data for Medicine Sphere by Pixel Sphere
 -- Do NOT run in production unless sample data is desired.
 
 INSERT INTO public.medicine_groups (name, description) VALUES
@@ -57,13 +57,13 @@ ON CONFLICT (sku) DO NOTHING;
 -- Sample hospitals
 INSERT INTO public.hospitals (hospital_code, name, hospital_group_id, contact_person, address, city, pin_code, phone)
 SELECT
-  'CITY001', 'City Hospital Bhadohi', id, 'Dr. R. K. Verma', 'Station Road', 'Bhadohi', '221409', '+91 98390 11223'
+  'CITY001', 'City Care Hospital', id, 'Dr. R. K. Verma', 'Station Road', 'New Delhi', '110001', '+91 98390 11223'
 FROM public.hospital_groups WHERE name = 'Private Hospitals'
 ON CONFLICT (hospital_code) DO NOTHING;
 
 INSERT INTO public.hospitals (hospital_code, name, hospital_group_id, contact_person, address, city, pin_code, phone)
 SELECT
-  'GOV001', 'District Hospital Gyanpur', id, 'CMO Office', 'Gyanpur Road', 'Bhadohi', '221304', '+91 94152 33445'
+  'GOV001', 'District General Hospital', id, 'CMO Office', 'Civil Lines', 'New Delhi', '110002', '+91 94152 33445'
 FROM public.hospital_groups WHERE name = 'Government Hospitals'
 ON CONFLICT (hospital_code) DO NOTHING;
 

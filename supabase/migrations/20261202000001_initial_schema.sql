@@ -1,4 +1,4 @@
--- Ved Medical Agency – Initial PostgreSQL Schema, RLS Policies, and RPCs
+-- Medicine Sphere by Pixel Sphere – Initial PostgreSQL Schema, RLS Policies, and RPCs
 -- All monetary values use NUMERIC(12, 2); never floating-point types.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

@@ -92,7 +92,7 @@ export function SettingsManager({
             Create Staff / Admin Account
           </CardTitle>
           <CardDescription>
-            Add a new employee or owner account for Ved Medical Agency.
+            Add a new employee or owner account for your medical agency.
           </CardDescription>
         </CardHeader>
         <CardContent>

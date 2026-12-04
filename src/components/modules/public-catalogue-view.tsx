@@ -3,12 +3,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   Search,
-  ShieldPlus,
-  MapPin,
   Clock,
   Building2,
-  Phone,
-  Info,
   Printer,
 } from 'lucide-react';
 import type { PublicCataloguePayload } from '@/types/database';
@@ -66,17 +62,16 @@ export function PublicCatalogueView({
         <div className="mx-auto max-w-4xl px-4 py-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white">
-                <ShieldPlus className="h-6 w-6" />
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.png"
+                alt="Medicine Sphere Logo"
+                className="h-10 w-10 rounded-xl object-contain bg-white p-1 shadow-2xs"
+              />
               <div>
                 <h1 className="text-lg font-bold tracking-tight">
-                  Ved Medical Agency
+                  Medicine Sphere
                 </h1>
-                <div className="flex items-center gap-1 text-xs text-teal-200">
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>Bhadohi, Uttar Pradesh – 221409</span>
-                </div>
               </div>
             </div>
             <Button
@@ -234,33 +229,6 @@ export function PublicCatalogueView({
         )}
       </main>
 
-      {/* Contact & Disclaimer Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-8">
-        <div className="mx-auto max-w-4xl px-4 py-6 space-y-3 text-xs text-slate-600">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-semibold text-emerald-950 text-sm">
-                Ved Medical Agency
-              </div>
-              <div>Pharmaceutical Distributors &middot; Bhadohi, Uttar Pradesh – 221409</div>
-            </div>
-            <a
-              href="tel:+919696485947"
-              className="inline-flex items-center gap-1.5 text-teal-700 font-semibold hover:underline"
-            >
-              <Phone className="h-3.5 w-3.5" />
-              <span>+91 9696485947 (Orders &amp; Inquiries)</span>
-            </a>
-          </div>
-
-          <div className="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">
-            <Info className="h-4 w-4 text-teal-700 shrink-0 mt-0.5" />
-            <span>
-              Prices and availability are subject to confirmation by Ved Medical Agency.
-            </span>
-          </div>
-        </div>
-      </footer>
       <SiteFooter />
     </div>
   );

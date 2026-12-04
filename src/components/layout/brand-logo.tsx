@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ShieldPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface BrandLogoProps {
@@ -15,16 +14,19 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const content = (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white shadow-xs">
-        <ShieldPlus className="h-5 w-5 text-teal-300" />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="Medicine Sphere Logo"
+        className="h-9 w-9 shrink-0 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shadow-2xs"
+      />
       <div className="min-w-0">
         <div className="truncate text-sm font-bold tracking-tight text-emerald-950">
-          Ved Medical Agency
+          Medicine Sphere
         </div>
         {!compact && (
           <div className="truncate text-[11px] font-medium text-teal-700">
-            Bhadohi, UP – 221409
+            by Pixel Sphere
           </div>
         )}
       </div>

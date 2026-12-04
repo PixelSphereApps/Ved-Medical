@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { ShieldAlert, ShieldPlus } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { executeLocalRpc } from '@/lib/local-db';
 import { PublicCatalogueView } from '@/components/modules/public-catalogue-view';
@@ -36,20 +36,20 @@ export async function generateMetadata({
     ? payload.hospital.custom_title || `${payload.hospital.name} – Approved Rate List`
     : 'Hospital Medicine Catalogue';
   const description = payload
-    ? `View the latest approved medicine rates and stock availability for ${payload.hospital.name} from Ved Medical Agency, Bhadohi (221409).`
-    : 'Authorised hospital medicine catalogue by Ved Medical Agency, Bhadohi (221409).';
+    ? `View the latest approved medicine rates for ${payload.hospital.name} on Medicine Sphere by Pixel Sphere.`
+    : 'Authorised hospital medicine catalogue on Medicine Sphere by Pixel Sphere.';
 
   return {
     title,
     description,
     openGraph: {
-      title: `${title} | Ved Medical Agency`,
+      title: `${title} | Medicine Sphere`,
       description,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | Ved Medical Agency`,
+      title: `${title} | Medicine Sphere`,
       description,
     },
   };
@@ -115,17 +115,20 @@ export default async function PublicCataloguePage({
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
         <div className="max-w-md w-full rounded-xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-900 text-white">
-            <ShieldPlus className="h-6 w-6 text-teal-300" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="Medicine Sphere Logo"
+            className="mx-auto h-12 w-12 rounded-xl object-contain bg-white border border-slate-200 p-1 shadow-2xs"
+          />
           <h1 className="text-lg font-bold text-slate-900">
             Catalogue Unavailable
           </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
-            This QR catalogue link is invalid, expired, or has been revoked by Ved Medical Agency. Please contact the agency for an updated link.
+            This QR catalogue link is invalid, expired, or has been revoked. Please contact your medical distributor for an updated link.
           </p>
           <div className="pt-2 text-[11px] font-medium text-teal-700">
-            Ved Medical Agency &middot; Bhadohi, UP – 221409
+            Medicine Sphere &middot; by Pixel Sphere
           </div>
         </div>
       </div>

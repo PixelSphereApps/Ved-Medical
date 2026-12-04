@@ -5,13 +5,9 @@ export function SiteFooter() {
     <footer className="border-t border-slate-200 bg-white text-xs text-slate-500 print:hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="text-center sm:text-left">
-          <span className="font-semibold text-emerald-950">Ved Medical Agency</span>
+          <span className="font-semibold text-emerald-950">Medicine Sphere</span>
           <span className="mx-1.5 text-slate-300">&middot;</span>
-          <span>Bhadohi, Uttar Pradesh – 221409</span>
-          <span className="mx-1.5 text-slate-300">&middot;</span>
-          <a href="tel:+919696485947" className="hover:text-teal-700 hover:underline">
-            +91 9696485947
-          </a>
+          <span>Medical Distribution &amp; QR Catalogue Platform</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">

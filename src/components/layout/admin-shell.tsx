@@ -81,6 +81,97 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+function getPageHeader(pathname: string): { title: string; subtitle: string } {
+  if (pathname === '/medicines/add') {
+    return {
+      title: 'Add Medicine',
+      subtitle: 'Register a new pharmaceutical product in the Medicine Sphere catalogue.',
+    };
+  }
+  if (pathname.startsWith('/medicines/')) {
+    return {
+      title: 'Medicine Details',
+      subtitle: 'Edit product details, prices, and view history.',
+    };
+  }
+  if (pathname === '/medicines') {
+    return {
+      title: 'Medicines',
+      subtitle: 'Manage pharmaceutical products, CP, SP, and MRP.',
+    };
+  }
+  if (pathname === '/medicine-groups') {
+    return {
+      title: 'Medicine Groups & Categories',
+      subtitle: 'Organise medicines into custom categories and subcategories.',
+    };
+  }
+  if (pathname === '/hospitals/add') {
+    return {
+      title: 'Add Hospital',
+      subtitle: 'Register a new hospital and automatically provision its QR catalogue link.',
+    };
+  }
+  if (pathname.startsWith('/hospitals/')) {
+    return {
+      title: 'Hospital Profile & Catalogue',
+      subtitle: 'Manage hospital details, QR link, and medicine visibility.',
+    };
+  }
+  if (pathname === '/hospitals') {
+    return {
+      title: 'Hospitals',
+      subtitle: 'Manage hospitals, group assignments, customised pricing, and QR catalogues.',
+    };
+  }
+  if (pathname === '/hospital-groups') {
+    return {
+      title: 'Hospital Groups',
+      subtitle: 'Group hospitals to apply shared default pricing rules.',
+    };
+  }
+  if (pathname === '/pricing') {
+    return {
+      title: 'Pricing Management',
+      subtitle: 'Configure default, hospital-group, and individual hospital selling prices in ₹ (INR).',
+    };
+  }
+  if (pathname === '/inventory') {
+    return {
+      title: 'Inventory Management',
+      subtitle: 'Track stock purchases, sales, and low-stock alerts.',
+    };
+  }
+  if (pathname === '/bulk-import') {
+    return {
+      title: 'Bulk Medicine Import',
+      subtitle: 'Upload Excel (.xlsx) or CSV files to validate and import medicines in bulk.',
+    };
+  }
+  if (pathname === '/qr-catalogues') {
+    return {
+      title: 'Hospital QR Catalogues',
+      subtitle: 'Generate, download (PNG/PDF), share via WhatsApp, or revoke hospital-specific QR links.',
+    };
+  }
+  if (pathname === '/reports') {
+    return {
+      title: 'Reports',
+      subtitle: 'Generate and export medicine, inventory, hospital, and pricing reports.',
+    };
+  }
+  if (pathname === '/settings') {
+    return {
+      title: 'Settings & Access Control',
+      subtitle: 'Manage staff accounts, roles, and granular feature permissions.',
+    };
+  }
+  return {
+    title: 'Dashboard',
+    subtitle: 'Medicine prices (CP, SP, MRP) and hospital-wise QR catalogues.',
+  };
+}
+
 export function AdminShell({
   profile,
   children,
@@ -91,6 +182,7 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pageHeader = getPageHeader(pathname);
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -221,12 +313,13 @@ export function AdminShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-emerald-950">
-                Ved Medical Agency
-              </span>
-              <span className="text-slate-300">&middot;</span>
-              <span>Bhadohi, UP – 221409</span>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-slate-900 leading-tight">
+                {pageHeader.title}
+              </div>
+              <div className="hidden sm:block truncate text-xs text-slate-500">
+                {pageHeader.subtitle}
+              </div>
             </div>
           </div>
 

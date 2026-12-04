@@ -1,16 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
@@ -22,37 +11,42 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  icons: {
+    icon: '/logo.png?v=2',
+    shortcut: '/logo.png?v=2',
+    apple: '/logo.png?v=2',
+  },
   title: {
-    default: 'Ved Medical Agency | Medical Distribution & QR Catalogue',
-    template: '%s | Ved Medical Agency',
+    default: 'Medicine Sphere by Pixel Sphere | Medical Distribution & QR Catalogue',
+    template: '%s | Medicine Sphere by Pixel Sphere',
   },
   description:
-    'Pharmaceutical distribution, hospital-specific pricing, inventory, and QR catalogue management for Ved Medical Agency, Bhadohi, Uttar Pradesh – 221409.',
+    'B2B pharmaceutical distribution, hospital-specific pricing (CP, SP, MRP), and QR catalogue management platform by Pixel Sphere.',
   keywords: [
-    'Ved Medical Agency',
-    'Bhadohi',
+    'Medicine Sphere',
+    'Pixel Sphere',
     'Pharmaceutical Distribution',
     'Hospital Medicine Catalogue',
     'QR Medicine Rate List',
-    'Pixel Sphere',
+    'Medical Agency Software',
   ],
   authors: [{ name: 'Aditya Yadav (Pixel Sphere)', url: 'https://github.com/PixelSphereApps' }],
   creator: 'Pixel Sphere – Aditya Yadav',
-  publisher: 'Ved Medical Agency',
+  publisher: 'Pixel Sphere',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     url: appUrl,
-    siteName: 'Ved Medical Agency',
-    title: 'Ved Medical Agency | Medical Distribution & QR Catalogue',
+    siteName: 'Medicine Sphere by Pixel Sphere',
+    title: 'Medicine Sphere by Pixel Sphere | Medical Distribution & QR Catalogue',
     description:
-      'Hospital-wise approved medicine rate lists, stock availability, and distribution portal for Ved Medical Agency, Bhadohi (221409).',
+      'Hospital-wise approved medicine rate lists, tiered pricing, and QR catalogue platform for pharmaceutical distributors.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ved Medical Agency | Medical Distribution & QR Catalogue',
+    title: 'Medicine Sphere by Pixel Sphere | Medical Distribution & QR Catalogue',
     description:
-      'Hospital-wise approved medicine rate lists and distribution portal for Ved Medical Agency, Bhadohi (221409).',
+      'Hospital-wise approved medicine rate lists and QR catalogue platform for pharmaceutical distributors.',
   },
   robots: {
     index: false,
@@ -66,10 +60,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full bg-slate-50 text-slate-900">{children}</body>
     </html>
   );

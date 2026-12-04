@@ -24,15 +24,6 @@ export default async function HospitalGroupsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Hospital Groups
-        </h1>
-        <p className="text-sm text-slate-500">
-          Group hospitals to apply shared default pricing rules.
-        </p>
-      </div>
-
       <HospitalGroupsManager initialGroups={enriched} canManage={canManage} />
     </div>
   );

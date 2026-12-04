@@ -2,7 +2,7 @@
 
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Lock, Mail, AlertCircle, ShieldPlus } from 'lucide-react';
+import { Lock, Mail, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
@@ -52,14 +52,17 @@ function LoginForm() {
   return (
     <Card className="w-full max-w-md border-slate-200 shadow-sm">
       <CardHeader className="text-center space-y-2 pb-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-900 text-white">
-          <ShieldPlus className="h-6 w-6 text-teal-300" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt="Medicine Sphere Logo"
+          className="mx-auto h-12 w-12 rounded-xl object-contain bg-white border border-slate-200 p-1 shadow-2xs"
+        />
         <CardTitle className="text-xl text-emerald-950">
-          Ved Medical Agency
+          Medicine Sphere
         </CardTitle>
         <CardDescription>
-          Bhadohi, Uttar Pradesh – 221409 &middot; Staff &amp; Admin Portal
+          Medical Distribution &amp; QR Catalogue
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -80,7 +83,7 @@ function LoginForm() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="admin@vedmedical.in"
+                placeholder="admin@medicinesphere.app"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="pl-9"
@@ -126,8 +129,8 @@ function LoginForm() {
                   setLoading(true);
                   const supabase = createClient();
                   await supabase.auth.signInWithPassword({
-                    email: 'admin@vedmedical.in',
-                    password: 'VedMedical@2026',
+                    email: 'admin@medicinesphere.app',
+                    password: 'MedSphere@2026',
                   });
                   router.push(redirectTo);
                   router.refresh();
@@ -145,8 +148,8 @@ function LoginForm() {
                   setLoading(true);
                   const supabase = createClient();
                   await supabase.auth.signInWithPassword({
-                    email: 'staff@vedmedical.in',
-                    password: 'VedMedical@2026',
+                    email: 'staff@medicinesphere.app',
+                    password: 'MedSphere@2026',
                   });
                   router.push(redirectTo);
                   router.refresh();

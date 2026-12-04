@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Ved Medical Agency',
+  title: 'Privacy Policy',
 };
 
 export default function PrivacyPolicyPage() {
@@ -10,17 +10,17 @@ export default function PrivacyPolicyPage() {
       <div className="border-b border-slate-100 pb-4">
         <h1 className="text-2xl font-bold text-slate-900">Privacy Policy</h1>
         <p className="text-xs text-slate-500 mt-1">
-          Ved Medical Agency &middot; Bhadohi, Uttar Pradesh – 221409
+          Medicine Sphere by Pixel Sphere &middot; Pharmaceutical Distribution Platform
         </p>
       </div>
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-emerald-950">1. Data Controller &amp; Maintainer</h2>
         <p>
-          <strong>Ved Medical Agency</strong> (Bhadohi, UP – 221409), requested by{' '}
-          <strong>Ved Prakash Maurya</strong>, is the owner and controller of all business,
-          hospital, and product data stored in this system. Technical development and maintenance
-          are provided by <strong>Pixel Sphere</strong> (founded by <strong>Aditya Yadav</strong>,{' '}
+          Each subscribing <strong>Medical Agency / Distributor</strong> is the owner and
+          controller of its business, hospital, and product data stored in{' '}
+          <strong>Medicine Sphere</strong>. Software development and technical maintenance are
+          provided by <strong>Pixel Sphere</strong> (founded by <strong>Aditya Yadav</strong>,{' '}
           <a
             href="https://github.com/PixelSphereApps"
             target="_blank"
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Hospital Directory:</strong> Hospital name, code, contact person, address,
-            phone, and email as entered by Ved Medical Agency for distribution management.
+            phone, and email as entered by the medical agency for distribution management.
           </li>
           <li>
             <strong>Public QR Catalogue Visitors:</strong> Hospitals scanning their QR code do not
@@ -55,9 +55,9 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-emerald-950">3. Data Protection &amp; Isolation</h2>
         <p>
-          Internal purchase prices, profit margins, and private agency notes are strictly isolated
-          behind authenticated role-based access controls and are never exposed on public QR
-          catalogue endpoints. Each hospital catalogue is accessible only via an unguessable
+          Internal purchase prices (CP), profit margins, and private agency notes are strictly
+          isolated behind authenticated role-based access controls and are never exposed on public
+          QR catalogue endpoints. Each hospital catalogue is accessible only via an unguessable
           token that can be revoked or regenerated at any time.
         </p>
       </section>
@@ -65,12 +65,18 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-emerald-950">4. Contact</h2>
         <p>
-          For any questions regarding your hospital&apos;s data or catalogue access, please contact{' '}
-          <strong>Ved Medical Agency</strong>, Bhadohi, Uttar Pradesh – 221409 (Phone:{' '}
-          <a href="tel:+919696485947" className="text-teal-700 hover:underline">
-            +91 9696485947
+          For questions regarding your hospital&apos;s catalogue rates, please contact your
+          distributing medical agency directly. For software inquiries, reach{' '}
+          <strong>Pixel Sphere</strong> via{' '}
+          <a
+            href="https://github.com/PixelSphereApps"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-700 hover:underline"
+          >
+            github.com/PixelSphereApps
           </a>
-          ).
+          .
         </p>
       </section>
     </article>

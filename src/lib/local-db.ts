@@ -64,8 +64,8 @@ function createSeedState(): LocalDbState {
     profiles: [
       {
         id: adminId,
-        full_name: 'Ved Prakash (Owner)',
-        email: 'admin@vedmedical.in',
+        full_name: 'Agency Owner (Admin)',
+        email: 'admin@medicinesphere.app',
         role: 'owner_admin',
         permissions: {
           can_view_cost_price: true,
@@ -83,8 +83,8 @@ function createSeedState(): LocalDbState {
       },
       {
         id: empId,
-        full_name: 'Ramesh Kumar (Staff)',
-        email: 'staff@vedmedical.in',
+        full_name: 'Staff Member',
+        email: 'staff@medicinesphere.app',
         role: 'employee',
         permissions: {
           can_view_cost_price: false,
@@ -221,14 +221,14 @@ function createSeedState(): LocalDbState {
       {
         id: hospCity,
         hospital_code: 'CITY001',
-        name: 'City Hospital Bhadohi',
+        name: 'City Care Hospital',
         hospital_group_id: hgPrivate,
         contact_person: 'Dr. R. K. Verma',
         address: 'Station Road',
-        city: 'Bhadohi',
-        pin_code: '221409',
+        city: 'New Delhi',
+        pin_code: '110001',
         phone: '+91 98390 11223',
-        email: 'procurement@cityhospitalbhadohi.in',
+        email: 'procurement@citycarehospital.in',
         notes: 'Net 15 days institutional account',
         is_active: true,
         created_at: now,
@@ -237,12 +237,12 @@ function createSeedState(): LocalDbState {
       {
         id: hospGov,
         hospital_code: 'GOV001',
-        name: 'District Hospital Gyanpur',
+        name: 'District General Hospital',
         hospital_group_id: hgGovt,
         contact_person: 'CMO Office',
-        address: 'Gyanpur Road',
-        city: 'Bhadohi',
-        pin_code: '221304',
+        address: 'Civil Lines',
+        city: 'New Delhi',
+        pin_code: '110002',
         phone: '+91 94152 33445',
         email: null,
         notes: null,
