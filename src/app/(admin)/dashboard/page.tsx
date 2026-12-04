@@ -63,7 +63,7 @@ export default async function DashboardPage() {
   ].filter((a) => hasStaffPermission(profile, a.perm));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {!canViewCost && (
         <div className="flex justify-end">
           <Badge variant="secondary">Staff View (CP Hidden)</Badge>
@@ -93,7 +93,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link href="/medicines">
           <Card className="hover:border-teal-300 transition-colors">
-            <CardContent className="p-5 flex items-center gap-4">
+            <CardContent className="p-4 flex items-center gap-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
                 <Pill className="h-5 w-5" />
               </div>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
 
         <Link href="/hospitals">
           <Card className="hover:border-teal-300 transition-colors">
-            <CardContent className="p-5 flex items-center gap-4">
+            <CardContent className="p-4 flex items-center gap-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
                 <Hospital className="h-5 w-5" />
               </div>
@@ -121,7 +121,7 @@ export default async function DashboardPage() {
 
         <Link href="/qr-catalogues">
           <Card className="hover:border-teal-300 transition-colors">
-            <CardContent className="p-5 flex items-center gap-4">
+            <CardContent className="p-4 flex items-center gap-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
                 <QrCode className="h-5 w-5" />
               </div>
@@ -135,11 +135,11 @@ export default async function DashboardPage() {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Recent Medicines (CP / SP / MRP) */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <div>
+            <div className="space-y-1">
               <CardTitle>Medicine Prices (CP / SP / MRP)</CardTitle>
               <CardDescription>Latest active products</CardDescription>
             </div>
@@ -147,21 +147,21 @@ export default async function DashboardPage() {
               View All
             </Link>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {activeMeds.length === 0 ? (
               <p className="text-xs text-slate-500 py-6 text-center">No medicines added yet.</p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {activeMeds.slice(0, 8).map((m) => (
-                  <div key={m.id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
+                  <div key={m.id} className="px-4 py-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0 space-y-0.5">
                       <Link
                         href={`/medicines/${m.id}`}
                         className="text-sm font-medium text-slate-900 hover:text-teal-700 truncate block"
                       >
                         {m.name}
                       </Link>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-xs text-slate-500 block truncate">
                         {m.medicine_groups?.name ?? '—'}
                         {m.pack_size ? ` · ${m.pack_size}` : ''}
                       </span>
@@ -192,7 +192,7 @@ export default async function DashboardPage() {
         {/* Hospital-wise QR Catalogues */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <div>
+            <div className="space-y-1">
               <CardTitle>Hospital-Wise QR Catalogues</CardTitle>
               <CardDescription>Open or manage hospital rate lists</CardDescription>
             </div>
@@ -200,7 +200,7 @@ export default async function DashboardPage() {
               Manage All
             </Link>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {activeHospitals.length === 0 ? (
               <p className="text-xs text-slate-500 py-6 text-center">No hospitals added yet.</p>
             ) : (
@@ -209,15 +209,15 @@ export default async function DashboardPage() {
                   const catRaw = h.hospital_catalogues;
                   const cat = Array.isArray(catRaw) ? catRaw[0] : catRaw;
                   return (
-                    <div key={h.id} className="py-2.5 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
+                    <div key={h.id} className="px-4 py-3 flex items-center justify-between gap-2">
+                      <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/hospitals/${h.id}`}
                           className="text-sm font-medium text-slate-900 hover:text-teal-700 truncate block"
                         >
                           {h.name}
                         </Link>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-500 truncate">
                           {h.hospital_code} &middot;{' '}
                           {(h.hospital_groups as unknown as { name: string } | null)?.name ?? '—'}
                         </div>

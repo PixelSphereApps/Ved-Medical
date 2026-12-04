@@ -12,9 +12,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   icons: {
-    icon: '/logo.png?v=2',
-    shortcut: '/logo.png?v=2',
-    apple: '/logo.png?v=2',
+    icon: '/brand/logo.png?v=3',
+    shortcut: '/brand/logo.png?v=3',
+    apple: '/brand/logo.png?v=3',
   },
   title: {
     default: 'Medicine Sphere by Pixel Sphere | Medical Distribution & QR Catalogue',

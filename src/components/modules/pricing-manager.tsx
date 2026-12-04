@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { IndianRupee, CheckCircle2, AlertCircle, Percent } from 'lucide-react';
+import { IndianRupee, CheckCircle2, AlertCircle, Percent, Loader2 } from 'lucide-react';
 import type { Hospital, HospitalGroup } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
 import { formatINR } from '@/lib/utils';
@@ -11,10 +11,13 @@ import { Input, Label, Select } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
+const PAGE_SIZE = 25;
+
 export interface PricingMedicineRow {
   id: string;
   sku: string;
   name: string;
+  cost_price?: number;
   default_selling_price: number;
   mrp: number | null;
 }
@@ -40,25 +43,34 @@ export interface HospitalPriceRule {
 }
 
 export function PricingManager({
-  medicines,
+  initialMedicines,
+  initialTotal,
+  canViewCost,
   hospitalGroups,
   hospitals,
   initialGroupPrices,
   initialHospitalPrices,
 }: {
-  medicines: PricingMedicineRow[];
+  initialMedicines: PricingMedicineRow[];
+  initialTotal: number;
+  canViewCost: boolean;
   hospitalGroups: HospitalGroup[];
   hospitals: Hospital[];
   initialGroupPrices: GroupPriceRule[];
   initialHospitalPrices: HospitalPriceRule[];
 }) {
   const router = useRouter();
+  const [medicines, setMedicines] = useState<PricingMedicineRow[]>(initialMedicines);
+  const [totalCount, setTotalCount] = useState<number>(initialTotal);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const isFirstRender = useRef(true);
+
   const [tab, setTab] = useState<'default' | 'group' | 'hospital'>('hospital');
   const [selectedGroupId, setSelectedGroupId] = useState(hospitalGroups[0]?.id ?? '');
   const [selectedHospitalId, setSelectedHospitalId] = useState(hospitals[0]?.id ?? '');
   const [search, setSearch] = useState('');
 
-  // Editable draft prices keyed by medicine_id
   const [draftPrices, setDraftPrices] = useState<Record<string, string>>({});
   const [effectiveFrom, setEffectiveFrom] = useState('');
   const [effectiveTo, setEffectiveTo] = useState('');
@@ -68,6 +80,46 @@ export function PricingManager({
   const [bulkSaving, setBulkSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const fetchMedicines = useCallback(
+    async (targetPage: number, qVal: string) => {
+      setLoading(true);
+      const supabase = createClient();
+      const medCols = canViewCost
+        ? 'id, sku, name, cost_price, default_selling_price, mrp'
+        : 'id, sku, name, default_selling_price, mrp';
+
+      let req = supabase
+        .from('medicines')
+        .select(medCols, { count: 'exact' })
+        .eq('is_active', true)
+        .order('name');
+
+      const cleanQ = qVal.trim();
+      if (cleanQ) {
+        req = req.or(`name.ilike.%${cleanQ}%,sku.ilike.%${cleanQ}%`);
+      }
+
+      const from = (targetPage - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      const { data, count } = await req.range(from, to);
+      setMedicines((data ?? []) as unknown as PricingMedicineRow[]);
+      setTotalCount(count ?? (data?.length ?? 0));
+      setLoading(false);
+    },
+    [canViewCost]
+  );
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetchMedicines(page, search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [page, search, fetchMedicines]);
 
   const groupPriceMap = useMemo(() => {
     const map = new Map<string, GroupPriceRule>();
@@ -106,13 +158,7 @@ export function PricingManager({
     return map;
   }, [initialGroupPrices, selectedHospital]);
 
-  const filteredMeds = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return medicines;
-    return medicines.filter(
-      (m) => m.name.toLowerCase().includes(q) || m.sku.toLowerCase().includes(q)
-    );
-  }, [medicines, search]);
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   async function saveSinglePrice(med: PricingMedicineRow) {
     setError(null);
@@ -225,7 +271,7 @@ export function PricingManager({
 
     if (
       !confirm(
-        `Apply ${pct > 0 ? '+' : ''}${pct}% price adjustment to ${filteredMeds.length} listed medicine(s) on the "${tab}" tier?`
+        `Apply ${pct > 0 ? '+' : ''}${pct}% price adjustment to ${medicines.length} medicine(s) on this page ("${tab}" tier)?`
       )
     ) {
       return;
@@ -237,7 +283,7 @@ export function PricingManager({
     const userId = userData.user?.id ?? null;
 
     try {
-      for (const med of filteredMeds) {
+      for (const med of medicines) {
         const base =
           tab === 'default'
             ? Number(med.default_selling_price)
@@ -309,7 +355,7 @@ export function PricingManager({
           });
         }
       }
-      setMessage(`Bulk price update (${pct}%) applied to ${filteredMeds.length} medicines.`);
+      setMessage(`Bulk price update (${pct}%) applied to ${medicines.length} medicines.`);
       setBulkPct('');
       router.refresh();
     } catch (err) {
@@ -320,7 +366,7 @@ export function PricingManager({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Precedence Banner */}
       <Card className="bg-emerald-50/50 border-emerald-200">
         <CardContent className="p-4 text-xs text-emerald-950 flex flex-wrap items-center gap-2">
@@ -415,7 +461,10 @@ export function PricingManager({
             <Input
               placeholder="Name or SKU..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
 
@@ -464,81 +513,243 @@ export function PricingManager({
         </CardContent>
       </Card>
 
-      {/* Pricing Table */}
-      <Card>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-              <tr>
-                <th className="px-4 py-3 font-medium">Medicine</th>
-                <th className="px-4 py-3 font-medium text-right">Default Price</th>
-                {tab === 'hospital' && (
-                  <th className="px-4 py-3 font-medium text-right">Group Price</th>
-                )}
-                <th className="px-4 py-3 font-medium text-right">Current Tier Price</th>
-                <th className="px-4 py-3 font-medium text-right">New Price (₹)</th>
-                <th className="px-4 py-3 font-medium text-right">Save</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredMeds.map((med) => {
-                const groupFallback = hospGroupFallbackMap.get(med.id)?.selling_price;
-                const currentTierPrice =
-                  tab === 'default'
-                    ? med.default_selling_price
-                    : tab === 'group'
-                    ? groupPriceMap.get(med.id)?.selling_price ?? null
-                    : hospitalPriceMap.get(med.id)?.selling_price ?? null;
+      {/* Mobile Pricing Cards (< md) */}
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <Card>
+            <CardContent className="p-6 flex items-center justify-center gap-2 text-sm text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+              <span>Loading pricing...</span>
+            </CardContent>
+          </Card>
+        ) : medicines.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 text-center text-sm text-slate-500">
+              No medicines match your search.
+            </CardContent>
+          </Card>
+        ) : (
+          medicines.map((med) => {
+            const groupFallback = hospGroupFallbackMap.get(med.id)?.selling_price;
+            const currentTierPrice =
+              tab === 'default'
+                ? med.default_selling_price
+                : tab === 'group'
+                ? groupPriceMap.get(med.id)?.selling_price ?? null
+                : hospitalPriceMap.get(med.id)?.selling_price ?? null;
 
-                return (
-                  <tr key={med.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900">{med.name}</div>
+            const effectiveSp =
+              draftPrices[med.id] !== undefined && draftPrices[med.id] !== ''
+                ? Number(draftPrices[med.id])
+                : Number(currentTierPrice ?? groupFallback ?? med.default_selling_price);
+            const cp = Number(med.cost_price ?? 0);
+            const mrp = med.mrp !== null && med.mrp !== undefined ? Number(med.mrp) : null;
+            const lowMargin = canViewCost && !Number.isNaN(effectiveSp) && effectiveSp <= cp;
+            const overMrp = mrp !== null && !Number.isNaN(effectiveSp) && effectiveSp > mrp;
+
+            return (
+              <Card key={med.id}>
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-sm text-slate-900">{med.name}</div>
                       <div className="text-xs text-slate-500">{med.sku}</div>
-                    </td>
-                    <td className="px-4 py-3 text-right text-slate-600">
-                      {formatINR(med.default_selling_price)}
-                    </td>
-                    {tab === 'hospital' && (
-                      <td className="px-4 py-3 text-right text-slate-600">
-                        {groupFallback !== undefined ? formatINR(groupFallback) : '—'}
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {lowMargin && <Badge variant="warning">SP ≤ CP</Badge>}
+                      {overMrp && <Badge variant="destructive">SP &gt; MRP</Badge>}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
+                    <div>
+                      <div className="text-[10px] text-slate-400">Default SP</div>
+                      <div className="font-medium text-slate-700">
+                        {formatINR(med.default_selling_price)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-400">Current Tier</div>
+                      <div className="font-semibold text-emerald-900">
+                        {currentTierPrice !== null ? formatINR(currentTierPrice) : 'Inherits'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-400">MRP</div>
+                      <div className="font-medium text-slate-700">{formatINR(med.mrp)}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder={`New ₹ (${currentTierPrice ?? med.default_selling_price})`}
+                      value={draftPrices[med.id] ?? ''}
+                      onChange={(e) =>
+                        setDraftPrices((prev) => ({
+                          ...prev,
+                          [med.id]: e.target.value,
+                        }))
+                      }
+                      className="flex-1"
+                    />
+                    <Button
+                      disabled={savingId === med.id}
+                      onClick={() => saveSinglePrice(med)}
+                    >
+                      {savingId === med.id ? 'Saving...' : 'Update'}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Pricing Table (>= md) */}
+      <Card className="hidden md:block">
+        <CardContent className="p-0 overflow-x-auto">
+          {loading ? (
+            <div className="p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+              <span>Loading pricing table...</span>
+            </div>
+          ) : medicines.length === 0 ? (
+            <div className="p-10 text-center text-sm text-slate-500">
+              No medicines match your search.
+            </div>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Medicine</th>
+                  {canViewCost && <th className="px-4 py-3 font-medium text-right">CP</th>}
+                  <th className="px-4 py-3 font-medium text-right">Default SP</th>
+                  {tab === 'hospital' && (
+                    <th className="px-4 py-3 font-medium text-right">Group SP</th>
+                  )}
+                  <th className="px-4 py-3 font-medium text-right">MRP</th>
+                  <th className="px-4 py-3 font-medium text-right">Current Tier</th>
+                  <th className="px-4 py-3 font-medium text-right">New Price (₹)</th>
+                  <th className="px-4 py-3 font-medium text-right">Save</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {medicines.map((med) => {
+                  const groupFallback = hospGroupFallbackMap.get(med.id)?.selling_price;
+                  const currentTierPrice =
+                    tab === 'default'
+                      ? med.default_selling_price
+                      : tab === 'group'
+                      ? groupPriceMap.get(med.id)?.selling_price ?? null
+                      : hospitalPriceMap.get(med.id)?.selling_price ?? null;
+
+                  const effectiveSp =
+                    draftPrices[med.id] !== undefined && draftPrices[med.id] !== ''
+                      ? Number(draftPrices[med.id])
+                      : Number(
+                          currentTierPrice ?? groupFallback ?? med.default_selling_price
+                        );
+                  const cp = Number(med.cost_price ?? 0);
+                  const mrp =
+                    med.mrp !== null && med.mrp !== undefined ? Number(med.mrp) : null;
+                  const lowMargin =
+                    canViewCost && !Number.isNaN(effectiveSp) && effectiveSp <= cp;
+                  const overMrp =
+                    mrp !== null && !Number.isNaN(effectiveSp) && effectiveSp > mrp;
+
+                  return (
+                    <tr key={med.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-medium text-slate-900">{med.name}</span>
+                          {lowMargin && <Badge variant="warning">SP ≤ CP</Badge>}
+                          {overMrp && <Badge variant="destructive">SP &gt; MRP</Badge>}
+                        </div>
+                        <div className="text-xs text-slate-500">{med.sku}</div>
                       </td>
-                    )}
-                    <td className="px-4 py-3 text-right font-semibold text-emerald-900">
-                      {currentTierPrice !== null ? formatINR(currentTierPrice) : 'Inherits'}
-                    </td>
-                    <td className="px-4 py-3 text-right w-36">
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder={String(currentTierPrice ?? med.default_selling_price)}
-                        value={draftPrices[med.id] ?? ''}
-                        onChange={(e) =>
-                          setDraftPrices((prev) => ({
-                            ...prev,
-                            [med.id]: e.target.value,
-                          }))
-                        }
-                        className="h-8 text-right"
-                      />
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        size="sm"
-                        disabled={savingId === med.id}
-                        onClick={() => saveSinglePrice(med)}
-                      >
-                        {savingId === med.id ? 'Saving...' : 'Update'}
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      {canViewCost && (
+                        <td className="px-4 py-3 text-right text-slate-500">
+                          {formatINR(med.cost_price)}
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-right text-slate-600">
+                        {formatINR(med.default_selling_price)}
+                      </td>
+                      {tab === 'hospital' && (
+                        <td className="px-4 py-3 text-right text-slate-600">
+                          {groupFallback !== undefined ? formatINR(groupFallback) : '—'}
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-right text-slate-500">
+                        {formatINR(med.mrp)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-emerald-900">
+                        {currentTierPrice !== null ? formatINR(currentTierPrice) : 'Inherits'}
+                      </td>
+                      <td className="px-4 py-3 text-right w-36">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder={String(currentTierPrice ?? med.default_selling_price)}
+                          value={draftPrices[med.id] ?? ''}
+                          onChange={(e) =>
+                            setDraftPrices((prev) => ({
+                              ...prev,
+                              [med.id]: e.target.value,
+                            }))
+                          }
+                          className="h-8 text-right"
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          size="sm"
+                          disabled={savingId === med.id}
+                          onClick={() => saveSinglePrice(med)}
+                        >
+                          {savingId === med.id ? 'Saving...' : 'Update'}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </CardContent>
       </Card>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Showing {(page - 1) * PAGE_SIZE + 1}–
+            {Math.min(page * PAGE_SIZE, totalCount)} of {totalCount}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

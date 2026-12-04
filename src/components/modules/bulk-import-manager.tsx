@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ExcelJS from 'exceljs';
 import {
@@ -16,6 +16,15 @@ import { formatINR } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+
+export interface ExistingMedicinePriceRef {
+  id: string;
+  sku: string;
+  name: string;
+  cost_price?: number;
+  default_selling_price: number;
+  mrp: number | null;
+}
 
 interface ParsedImportRow {
   rowNumber: number;
@@ -34,9 +43,10 @@ interface ParsedImportRow {
   opening_stock: number;
   minimum_stock: number;
   errors: string[];
+  warnings: string[];
 }
 
-const TEMPLATE_HEADERS = [
+const CREATE_HEADERS = [
   'Medicine Name',
   'SKU',
   'Generic Name',
@@ -53,16 +63,24 @@ const TEMPLATE_HEADERS = [
   'Minimum Stock',
 ];
 
+const PRICE_UPDATE_HEADERS = [
+  'SKU',
+  'Cost Price',
+  'Default Selling Price',
+  'MRP',
+];
+
 export function BulkImportManager({
-  existingSkus,
+  existingMedicines,
   groups,
   canViewCost,
 }: {
-  existingSkus: string[];
+  existingMedicines: ExistingMedicinePriceRef[];
   groups: MedicineGroup[];
   canViewCost: boolean;
 }) {
   const router = useRouter();
+  const [mode, setMode] = useState<'create' | 'update_prices'>('create');
   const [rows, setRows] = useState<ParsedImportRow[]>([]);
   const [importing, setImporting] = useState(false);
   const [summary, setSummary] = useState<{
@@ -72,29 +90,54 @@ export function BulkImportManager({
   } | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const existingSkuSet = new Set(existingSkus.map((s) => s.toUpperCase()));
+  const existingBySku = useMemo(
+    () =>
+      new Map(existingMedicines.map((m) => [m.sku.toUpperCase(), m])),
+    [existingMedicines]
+  );
+
+  function switchMode(nextMode: 'create' | 'update_prices') {
+    setMode(nextMode);
+    setRows([]);
+    setSummary(null);
+    setParseError(null);
+  }
 
   async function downloadTemplate() {
     const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Medicines');
-    ws.addRow(TEMPLATE_HEADERS);
-    ws.addRow([
-      'Azithromycin 500mg',
-      'VMA-AZM-500',
-      'Azithromycin IP',
-      'Cipla Ltd',
-      groups[0]?.name ?? 'Antibiotics',
-      '500 mg',
-      '10x5 Strips',
-      'Box',
-      45.0,
-      62.0,
-      85.0,
-      12,
-      100,
-      20,
-    ]);
-    ws.getRow(1).font = { bold: true };
+    if (mode === 'create') {
+      const ws = wb.addWorksheet('Medicines');
+      ws.addRow(CREATE_HEADERS);
+      ws.addRow([
+        'Azithromycin 500mg',
+        'VMA-AZM-500',
+        'Azithromycin IP',
+        'Cipla Ltd',
+        groups[0]?.name ?? 'Antibiotics',
+        '500 mg',
+        '10x5 Strips',
+        'Box',
+        45.0,
+        62.0,
+        85.0,
+        12,
+        100,
+        20,
+      ]);
+      ws.getRow(1).font = { bold: true };
+    } else {
+      const ws = wb.addWorksheet('PriceUpdates');
+      ws.addRow(PRICE_UPDATE_HEADERS);
+      const sample = existingMedicines[0];
+      ws.addRow([
+        sample?.sku ?? 'VMA-PCM-500',
+        canViewCost ? sample?.cost_price ?? 8.5 : 0,
+        sample?.default_selling_price ?? 12.0,
+        sample?.mrp ?? 18.0,
+      ]);
+      ws.getRow(1).font = { bold: true };
+    }
+
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -102,15 +145,30 @@ export function BulkImportManager({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'medicine-sphere-import-template.xlsx';
+    a.download =
+      mode === 'create'
+        ? 'medicine-sphere-import-template.xlsx'
+        : 'medicine-sphere-price-update-template.xlsx';
     a.click();
     URL.revokeObjectURL(url);
   }
 
-  function validateRow(raw: Record<string, string>, rowNumber: number, seenSkus: Set<string>): ParsedImportRow {
+  function validateRow(
+    raw: Record<string, string>,
+    rowNumber: number,
+    seenSkus: Set<string>,
+    activeMode: 'create' | 'update_prices'
+  ): ParsedImportRow {
     const errors: string[] = [];
-    const name = (raw['Medicine Name'] ?? '').trim();
+    const warnings: string[] = [];
     const sku = (raw['SKU'] ?? '').trim().toUpperCase();
+    const existingMed = sku ? existingBySku.get(sku) : undefined;
+
+    const name =
+      activeMode === 'update_prices'
+        ? existingMed?.name ?? (raw['Medicine Name'] ?? '').trim()
+        : (raw['Medicine Name'] ?? '').trim();
+
     const group_name = (raw['Medicine Group'] ?? '').trim();
     const unit = (raw['Unit'] ?? 'Strip').trim() || 'Strip';
     const cost_price = Number(raw['Cost Price'] ?? 0);
@@ -121,21 +179,43 @@ export function BulkImportManager({
     const opening_stock = Number(raw['Opening Stock'] ?? 0);
     const minimum_stock = Number(raw['Minimum Stock'] ?? 10);
 
-    if (!name) errors.push('Missing Medicine Name');
     if (!sku) errors.push('Missing SKU');
-    if (!group_name) errors.push('Missing Medicine Group');
-    if (sku && existingSkuSet.has(sku)) errors.push('SKU already exists in database');
     if (sku && seenSkus.has(sku)) errors.push('Duplicate SKU in file');
     if (sku) seenSkus.add(sku);
+
+    if (activeMode === 'create') {
+      if (!name) errors.push('Missing Medicine Name');
+      if (!group_name) errors.push('Missing Medicine Group');
+      if (existingMed) errors.push('SKU already exists in database');
+    } else {
+      if (sku && !existingMed) errors.push('SKU not found in database');
+    }
 
     if (Number.isNaN(cost_price) || cost_price < 0) errors.push('Invalid Cost Price');
     if (Number.isNaN(default_selling_price) || default_selling_price < 0) {
       errors.push('Invalid Selling Price');
     }
     if (mrp !== null && (Number.isNaN(mrp) || mrp < 0)) errors.push('Invalid MRP');
-    if (Number.isNaN(gst_rate) || gst_rate < 0 || gst_rate > 100) errors.push('Invalid GST Rate');
-    if (Number.isNaN(opening_stock) || opening_stock < 0) errors.push('Invalid Opening Stock');
-    if (Number.isNaN(minimum_stock) || minimum_stock < 0) errors.push('Invalid Minimum Stock');
+    if (activeMode === 'create') {
+      if (Number.isNaN(gst_rate) || gst_rate < 0 || gst_rate > 100) errors.push('Invalid GST Rate');
+      if (Number.isNaN(opening_stock) || opening_stock < 0) errors.push('Invalid Opening Stock');
+      if (Number.isNaN(minimum_stock) || minimum_stock < 0) errors.push('Invalid Minimum Stock');
+    }
+
+    const effectiveCp = canViewCost
+      ? cost_price
+      : Number(existingMed?.cost_price ?? 0);
+    if (
+      canViewCost &&
+      !Number.isNaN(default_selling_price) &&
+      !Number.isNaN(effectiveCp) &&
+      default_selling_price <= effectiveCp
+    ) {
+      warnings.push('SP ≤ CP');
+    }
+    if (mrp !== null && !Number.isNaN(mrp) && default_selling_price > mrp) {
+      warnings.push('SP > MRP');
+    }
 
     return {
       rowNumber,
@@ -154,6 +234,7 @@ export function BulkImportManager({
       opening_stock: Number.isNaN(opening_stock) ? 0 : opening_stock,
       minimum_stock: Number.isNaN(minimum_stock) ? 10 : minimum_stock,
       errors,
+      warnings,
     };
   }
 
@@ -180,7 +261,7 @@ export function BulkImportManager({
           headers.forEach((h, idx) => {
             rec[h] = cols[idx] ?? '';
           });
-          parsed.push(validateRow(rec, i + 1, seen));
+          parsed.push(validateRow(rec, i + 1, seen, mode));
         }
         setRows(parsed);
         return;
@@ -206,7 +287,7 @@ export function BulkImportManager({
           rec[h] = val !== null && val !== undefined ? String(val).trim() : '';
         });
         if (Object.values(rec).every((v) => v === '')) return;
-        parsed.push(validateRow(rec, rowNumber, seen));
+        parsed.push(validateRow(rec, rowNumber, seen, mode));
       });
 
       setRows(parsed);
@@ -222,6 +303,8 @@ export function BulkImportManager({
     if (validRows.length === 0) return;
     setImporting(true);
     const supabase = createClient();
+    const { data: userData } = await supabase.auth.getUser();
+    const userId = userData.user?.id ?? null;
 
     const groupMap = new Map(groups.map((g) => [g.name.toLowerCase(), g.id]));
     let imported = 0;
@@ -229,6 +312,46 @@ export function BulkImportManager({
 
     for (const row of validRows) {
       try {
+        if (mode === 'update_prices') {
+          const existing = existingBySku.get(row.sku);
+          if (!existing) throw new Error('SKU not found');
+
+          const patch: Record<string, unknown> = {
+            default_selling_price: row.default_selling_price,
+            mrp: row.mrp,
+          };
+          if (canViewCost) patch.cost_price = row.cost_price;
+
+          const { error: updErr } = await supabase
+            .from('medicines')
+            .update(patch)
+            .eq('id', existing.id);
+          if (updErr) throw updErr;
+
+          if (Number(existing.default_selling_price) !== Number(row.default_selling_price)) {
+            await supabase.from('medicine_price_history').insert({
+              medicine_id: existing.id,
+              price_type: 'default',
+              old_price: existing.default_selling_price,
+              new_price: row.default_selling_price,
+              changed_by: userId,
+            });
+          }
+
+          if (canViewCost && Number(existing.cost_price ?? 0) !== Number(row.cost_price)) {
+            await supabase.from('medicine_price_history').insert({
+              medicine_id: existing.id,
+              price_type: 'cost',
+              old_price: existing.cost_price ?? 0,
+              new_price: row.cost_price,
+              changed_by: userId,
+            });
+          }
+
+          imported++;
+          continue;
+        }
+
         let groupId = groupMap.get(row.group_name.toLowerCase());
         if (!groupId) {
           const { data: newGroup, error: gErr } = await supabase
@@ -291,23 +414,46 @@ export function BulkImportManager({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant={mode === 'create' ? 'default' : 'outline'}
+          onClick={() => switchMode('create')}
+        >
+          Import New Medicines
+        </Button>
+        <Button
+          type="button"
+          variant={mode === 'update_prices' ? 'default' : 'outline'}
+          onClick={() => switchMode('update_prices')}
+        >
+          Update Existing Prices (by SKU)
+        </Button>
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4 text-teal-600" />
-            Step 1 &amp; 2: Download Template &amp; Upload File
+            {mode === 'create'
+              ? 'Step 1 & 2: Download Template & Upload New Medicines'
+              : 'Step 1 & 2: Download Price Template & Upload Revised Rates'}
           </CardTitle>
           <CardDescription>
-            Supports .xlsx and .csv files. Existing SKUs are never overwritten silently.
+            {mode === 'create'
+              ? 'Supports .xlsx and .csv files. Existing SKUs are never overwritten.'
+              : 'Matches existing medicines by SKU and updates CP, SP, MRP, and price history.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
           <Button type="button" variant="outline" onClick={downloadTemplate}>
             <Download className="h-4 w-4" />
-            Download Sample Excel Template
+            {mode === 'create'
+              ? 'Download Medicine Template'
+              : 'Download Price Update Template'}
           </Button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
             <Upload className="h-4 w-4" />
             <span>Upload .xlsx / .csv</span>
             <input
@@ -332,7 +478,8 @@ export function BulkImportManager({
           <CardContent className="p-4 space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
               <CheckCircle2 className="h-4 w-4" />
-              Import Complete: {summary.imported} imported, {summary.skipped} skipped.
+              {mode === 'create' ? 'Import Complete' : 'Price Update Complete'}:{' '}
+              {summary.imported} updated/imported, {summary.skipped} skipped.
             </div>
             {summary.errors.length > 0 && (
               <ul className="list-disc pl-5 text-xs text-red-700 space-y-0.5">
@@ -347,11 +494,11 @@ export function BulkImportManager({
 
       {rows.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0">
+            <div className="space-y-1">
               <CardTitle>Preview &amp; Validation ({rows.length} rows)</CardTitle>
               <CardDescription>
-                {validRows.length} valid &middot; {invalidRows.length} invalid/duplicate
+                {validRows.length} valid &middot; {invalidRows.length} invalid
               </CardDescription>
             </div>
             <Button
@@ -360,8 +507,10 @@ export function BulkImportManager({
               onClick={confirmImport}
             >
               {importing
-                ? 'Importing...'
-                : `Confirm & Import ${validRows.length} Valid Record(s)`}
+                ? 'Processing...'
+                : mode === 'create'
+                ? `Confirm & Import ${validRows.length} Record(s)`
+                : `Confirm & Update ${validRows.length} Price(s)`}
             </Button>
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
@@ -370,9 +519,10 @@ export function BulkImportManager({
                 <tr>
                   <th className="px-3 py-2.5">Row</th>
                   <th className="px-3 py-2.5">Medicine / SKU</th>
-                  <th className="px-3 py-2.5">Group</th>
-                  <th className="px-3 py-2.5 text-right">Selling Price</th>
-                  <th className="px-3 py-2.5 text-right">Opening Stock</th>
+                  {mode === 'create' && <th className="px-3 py-2.5">Group</th>}
+                  {canViewCost && <th className="px-3 py-2.5 text-right">New CP</th>}
+                  <th className="px-3 py-2.5 text-right">New SP</th>
+                  <th className="px-3 py-2.5 text-right">New MRP</th>
                   <th className="px-3 py-2.5">Validation</th>
                 </tr>
               </thead>
@@ -387,16 +537,30 @@ export function BulkImportManager({
                       <div className="font-semibold text-slate-900">{r.name || '—'}</div>
                       <div className="text-slate-500">{r.sku || '—'}</div>
                     </td>
-                    <td className="px-3 py-2.5">{r.group_name || '—'}</td>
-                    <td className="px-3 py-2.5 text-right font-medium">
+                    {mode === 'create' && (
+                      <td className="px-3 py-2.5">{r.group_name || '—'}</td>
+                    )}
+                    {canViewCost && (
+                      <td className="px-3 py-2.5 text-right text-slate-600">
+                        {formatINR(r.cost_price)}
+                      </td>
+                    )}
+                    <td className="px-3 py-2.5 text-right font-medium text-emerald-900">
                       {formatINR(r.default_selling_price)}
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      {r.opening_stock} {r.unit}
+                    <td className="px-3 py-2.5 text-right text-slate-600">
+                      {formatINR(r.mrp)}
                     </td>
                     <td className="px-3 py-2.5">
                       {r.errors.length === 0 ? (
-                        <Badge variant="default">Valid</Badge>
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="default">Valid</Badge>
+                          {r.warnings.map((w) => (
+                            <Badge key={w} variant="warning">
+                              {w}
+                            </Badge>
+                          ))}
+                        </div>
                       ) : (
                         <div className="text-red-700 font-medium">
                           {r.errors.join('; ')}

@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Profile } from '@/types/database';
-import { createLocalClient } from '@/lib/local-query';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -12,18 +12,8 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
-export function isLocalDemoMode(): boolean {
-  return !isSupabaseConfigured() && process.env.LOCAL_DEMO_MODE === 'true';
-}
-
 export async function createClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies();
-
-  if (isLocalDemoMode()) {
-    const userId = cookieStore.get('vma_local_session')?.value ?? null;
-    return createLocalClient(userId) as unknown as SupabaseClient;
-  }
-
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -44,15 +34,15 @@ export async function createClient(): Promise<SupabaseClient> {
             cookieStore.set(name, value, options)
           );
         } catch {
-          // Called from a Server Component; middleware handles session refresh.
+          // Called from a Server Component; proxy handles session refresh.
         }
       },
     },
-  });
+  }) as unknown as SupabaseClient;
 }
 
 export const getCurrentStaffProfile = cache(async (): Promise<Profile | null> => {
-  if (!isSupabaseConfigured() && !isLocalDemoMode()) return null;
+  if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
   const {
@@ -61,11 +51,41 @@ export const getCurrentStaffProfile = cache(async (): Promise<Profile | null> =>
 
   if (!user) return null;
 
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
+
+  // Auto-heal missing profile if user was created in Supabase Auth before migration/trigger
+  if (!profile && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const admin = createAdminClient();
+      const { count } = await admin
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      const role = (count ?? 0) === 0 ? 'owner_admin' : 'employee';
+      const { data: created } = await admin
+        .from('profiles')
+        .upsert(
+          {
+            id: user.id,
+            full_name:
+              (user.user_metadata?.full_name as string) ||
+              (user.email ? user.email.split('@')[0] : 'Staff'),
+            email: user.email ?? null,
+            role,
+            is_active: true,
+          },
+          { onConflict: 'id' }
+        )
+        .select('*')
+        .single();
+      profile = created;
+    } catch {
+      // Ignore if service role key is unavailable or insert fails
+    }
+  }
 
   if (!profile || !profile.is_active) return null;
   return profile as Profile;

@@ -61,9 +61,9 @@ export function HospitalsList({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap gap-2">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-1 sm:flex-wrap">
+          <div className="relative col-span-2 sm:flex-1 sm:min-w-48">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <Input
               placeholder="Search hospital name, code, city, contact..."
               value={query}
@@ -74,7 +74,7 @@ export function HospitalsList({
           <Select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="w-auto min-w-[160px]"
+            className="w-full sm:w-44"
           >
             <option value="all">All Hospital Groups</option>
             {groups.map((g) => (
@@ -86,7 +86,7 @@ export function HospitalsList({
           <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'active' | 'archived' | 'all')}
-            className="w-auto"
+            className="w-full sm:w-auto"
           >
             <option value="active">Active</option>
             <option value="archived">Archived</option>
@@ -95,15 +95,15 @@ export function HospitalsList({
         </div>
 
         {canManage && (
-          <div className="flex items-center gap-2">
-            <Link href="/hospital-groups">
-              <Button variant="outline">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <Link href="/hospital-groups" className="w-full sm:w-auto">
+              <Button variant="outline" className="w-full">
                 <Building2 className="h-4 w-4" />
-                Hospital Groups
+                Groups
               </Button>
             </Link>
-            <Link href="/hospitals/add">
-              <Button>
+            <Link href="/hospitals/add" className="w-full sm:w-auto">
+              <Button className="w-full">
                 <Plus className="h-4 w-4" />
                 Add Hospital
               </Button>
@@ -112,7 +112,75 @@ export function HospitalsList({
         )}
       </div>
 
-      <Card>
+      {/* Mobile Card List (< md) */}
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 text-center text-sm text-slate-500">
+              No hospitals found.
+            </CardContent>
+          </Card>
+        ) : (
+          filtered.map((h) => {
+            const catRaw = h.hospital_catalogues;
+            const cat = Array.isArray(catRaw) ? catRaw[0] : catRaw;
+            return (
+              <Card key={h.id}>
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/hospitals/${h.id}`}
+                        className="font-semibold text-sm text-slate-900 hover:text-teal-700"
+                      >
+                        {h.name}
+                      </Link>
+                      <div className="text-xs text-slate-500">
+                        {h.hospital_code}
+                        {h.city ? ` · ${h.city}` : ''}
+                      </div>
+                    </div>
+                    <Badge variant={cat?.is_active ? 'default' : 'secondary'}>
+                      {cat?.is_active ? 'QR Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <Badge variant="outline">{h.hospital_groups?.name ?? '—'}</Badge>
+                    <span>{h.contact_person || h.phone || ''}</span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <Link href={`/hospitals/${h.id}`} className="flex-1 sm:flex-none">
+                      <Button size="sm" variant="outline" className="w-full">
+                        <Eye className="h-3.5 w-3.5" />
+                        Profile &amp; Catalogue
+                      </Button>
+                    </Link>
+                    {canManage && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        title={h.is_active ? 'Archive' : 'Restore'}
+                        onClick={() => toggleArchive(h)}
+                      >
+                        {h.is_active ? (
+                          <Archive className="h-3.5 w-3.5 text-slate-500" />
+                        ) : (
+                          <RotateCcw className="h-3.5 w-3.5 text-teal-700" />
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <Card className="hidden md:block">
         <CardContent className="p-0 overflow-x-auto">
           {filtered.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">

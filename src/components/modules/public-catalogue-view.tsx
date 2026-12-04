@@ -59,12 +59,12 @@ export function PublicCatalogueView({
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
       <header className="bg-emerald-950 text-white shadow-sm">
-        <div className="mx-auto max-w-4xl px-4 py-5 space-y-3">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/logo.png"
+                src="/brand/logo-transparent.png"
                 alt="Medicine Sphere Logo"
                 className="h-10 w-10 rounded-xl object-contain bg-white p-1 shadow-2xs"
               />
@@ -107,14 +107,14 @@ export function PublicCatalogueView({
 
       {/* Filters */}
       <div className="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-2xs print:hidden">
-        <div className="mx-auto max-w-4xl px-4 py-3 flex flex-col sm:flex-row gap-2">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <Input
               placeholder="Search medicine, generic name, company..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-9 h-9"
+              className="pl-9"
             />
           </div>
           <div className="grid grid-cols-3 sm:flex gap-2">
@@ -143,7 +143,7 @@ export function PublicCatalogueView({
       </div>
 
       {/* Medicine List */}
-      <main className="mx-auto max-w-4xl w-full flex-1 px-4 py-5 space-y-4">
+      <main className="mx-auto max-w-4xl w-full flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-4">
         <div className="text-xs text-slate-500">
           Showing {filtered.length} of {data.medicines.length} approved products
         </div>

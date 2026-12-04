@@ -9,16 +9,23 @@ import {
 } from '@/components/modules/pricing-manager';
 import type { Hospital, HospitalGroup } from '@/types/database';
 
+const PAGE_SIZE = 25;
+
 export default async function PricingPage() {
   const profile = await getCurrentStaffProfile();
   if (!hasStaffPermission(profile, 'can_manage_pricing')) {
     redirect('/dashboard');
   }
 
+  const canViewCost = hasStaffPermission(profile, 'can_view_cost_price');
   const supabase = await createClient();
 
+  const medCols = canViewCost
+    ? 'id, sku, name, cost_price, default_selling_price, mrp'
+    : 'id, sku, name, default_selling_price, mrp';
+
   const [
-    { data: medicines },
+    { data: medicines, count },
     { data: hospitalGroups },
     { data: hospitals },
     { data: groupPrices },
@@ -26,9 +33,10 @@ export default async function PricingPage() {
   ] = await Promise.all([
     supabase
       .from('medicines')
-      .select('id, sku, name, default_selling_price, mrp')
+      .select(medCols, { count: 'exact' })
       .eq('is_active', true)
-      .order('name'),
+      .order('name')
+      .range(0, PAGE_SIZE - 1),
     supabase.from('hospital_groups').select('*').eq('is_active', true).order('name'),
     supabase.from('hospitals').select('*').eq('is_active', true).order('name'),
     supabase
@@ -46,7 +54,9 @@ export default async function PricingPage() {
   return (
     <div className="space-y-6">
       <PricingManager
-        medicines={(medicines ?? []) as PricingMedicineRow[]}
+        initialMedicines={(medicines ?? []) as unknown as PricingMedicineRow[]}
+        initialTotal={count ?? (medicines?.length ?? 0)}
+        canViewCost={canViewCost}
         hospitalGroups={(hospitalGroups ?? []) as HospitalGroup[]}
         hospitals={(hospitals ?? []) as Hospital[]}
         initialGroupPrices={(groupPrices ?? []) as GroupPriceRule[]}

@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getCurrentStaffProfile, isLocalDemoMode } from '@/lib/supabase/server';
+import { getCurrentStaffProfile } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { readLocalDb, writeLocalDb } from '@/lib/local-db';
 
 const createStaffSchema = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -27,36 +26,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isLocalDemoMode()) {
-      const db = readLocalDb();
-      if (db.profiles.some((p) => (p.email ?? '').toLowerCase() === parsed.data.email.toLowerCase())) {
-        return NextResponse.json({ error: 'Email already exists' }, { status: 400 });
-      }
-      const id = crypto.randomUUID();
-      const now = new Date().toISOString();
-      db.profiles.push({
-        id,
-        full_name: parsed.data.full_name,
-        email: parsed.data.email,
-        role: parsed.data.role,
-        permissions: {
-          can_view_cost_price: parsed.data.role === 'owner_admin',
-          can_manage_medicines: true,
-          can_manage_stock: true,
-          can_manage_hospitals: parsed.data.role === 'owner_admin',
-          can_manage_pricing: parsed.data.role === 'owner_admin',
-          can_manage_qr: parsed.data.role === 'owner_admin',
-          can_import_bulk: parsed.data.role === 'owner_admin',
-          can_view_reports: true,
-        },
-        is_active: true,
-        created_at: now,
-        updated_at: now,
-      });
-      writeLocalDb(db);
-      return NextResponse.json({ id }, { status: 201 });
-    }
-
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.createUser({
       email: parsed.data.email,
@@ -72,12 +41,16 @@ export async function POST(request: Request) {
       );
     }
 
-    if (parsed.data.role === 'owner_admin') {
-      await admin
-        .from('profiles')
-        .update({ role: 'owner_admin' })
-        .eq('id', data.user.id);
-    }
+    await admin.from('profiles').upsert(
+      {
+        id: data.user.id,
+        full_name: parsed.data.full_name,
+        email: parsed.data.email.toLowerCase(),
+        role: parsed.data.role,
+        is_active: true,
+      },
+      { onConflict: 'id' }
+    );
 
     return NextResponse.json({ id: data.user.id }, { status: 201 });
   } catch (err) {

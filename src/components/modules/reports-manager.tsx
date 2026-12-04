@@ -235,8 +235,8 @@ export function ReportsManager({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 space-y-0">
+          <div className="space-y-1">
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-teal-600" />
               Select Report
@@ -249,7 +249,7 @@ export function ReportsManager({
             <Select
               value={report}
               onChange={(e) => setReport(e.target.value as ReportKey)}
-              className="w-60"
+              className="w-full sm:w-60"
             >
               <option value="medicine_list">Medicine Master List</option>
               <option value="low_stock">Low-Stock Medicines</option>

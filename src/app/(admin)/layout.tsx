@@ -10,7 +10,7 @@ export default async function AdminLayout({
   const profile = await getCurrentStaffProfile();
 
   if (!profile) {
-    redirect('/login');
+    redirect('/login?error=unauthorized');
   }
 
   return <AdminShell profile={profile}>{children}</AdminShell>;

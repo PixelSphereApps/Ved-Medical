@@ -23,10 +23,8 @@ export default function LegalLayout({
         </div>
       </header>
 
-      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 py-8">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
-          {children}
-        </div>
+      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 py-8 sm:py-10">
+        {children}
       </main>
 
       <SiteFooter />

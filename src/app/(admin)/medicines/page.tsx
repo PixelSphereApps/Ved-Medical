@@ -3,6 +3,8 @@ import { hasStaffPermission } from '@/lib/utils';
 import { MedicinesList } from '@/components/modules/medicines-list';
 import type { Medicine, MedicineGroup } from '@/types/database';
 
+const PAGE_SIZE = 25;
+
 export default async function MedicinesPage() {
   const profile = await getCurrentStaffProfile();
   const supabase = await createClient();
@@ -13,8 +15,13 @@ export default async function MedicinesPage() {
     ? '*, medicine_groups(id, name)'
     : 'id, sku, name, generic_name, manufacturer, medicine_group_id, strength, dosage_form, pack_size, unit, hsn_code, gst_rate, barcode, description, image_url, default_selling_price, mrp, available_quantity, stock_unit, minimum_stock, is_active, created_at, updated_at, medicine_groups(id, name)';
 
-  const [{ data: medicines }, { data: groups }] = await Promise.all([
-    supabase.from('medicines').select(selectCols).order('name', { ascending: true }),
+  const [{ data: medicines, count }, { data: groups }] = await Promise.all([
+    supabase
+      .from('medicines')
+      .select(selectCols, { count: 'exact' })
+      .eq('is_active', true)
+      .order('name', { ascending: true })
+      .range(0, PAGE_SIZE - 1),
     supabase.from('medicine_groups').select('*').eq('is_active', true).order('name'),
   ]);
 
@@ -22,6 +29,7 @@ export default async function MedicinesPage() {
     <div className="space-y-6">
       <MedicinesList
         initialMedicines={(medicines ?? []) as unknown as Medicine[]}
+        initialTotal={count ?? (medicines?.length ?? 0)}
         groups={(groups ?? []) as MedicineGroup[]}
         canViewCost={canViewCost}
         canManage={canManage}

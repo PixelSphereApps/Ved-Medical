@@ -15,15 +15,14 @@ const PROTECTED_PREFIXES = [
   '/settings',
 ];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public catalogue, legal pages, and public API routes bypass admin session redirect
   if (
     pathname.startsWith('/catalogue/') ||
     pathname.startsWith('/legal/') ||
-    pathname.startsWith('/api/public/') ||
-    pathname.startsWith('/api/local-db')
+    pathname.startsWith('/api/public/')
   ) {
     return NextResponse.next();
   }
@@ -31,28 +30,13 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+  if (!url || !key) {
+    return NextResponse.next();
+  }
+
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-
-  // Local demo mode fallback when Supabase env vars are not configured
-  if (!url || !key) {
-    if (process.env.LOCAL_DEMO_MODE === 'true') {
-      const hasLocalSession = Boolean(request.cookies.get('vma_local_session')?.value);
-      if (isProtected && !hasLocalSession) {
-        const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = '/login';
-        loginUrl.searchParams.set('redirectTo', pathname);
-        return NextResponse.redirect(loginUrl);
-      }
-      if (pathname === '/login' && hasLocalSession) {
-        const dashUrl = request.nextUrl.clone();
-        dashUrl.pathname = '/dashboard';
-        return NextResponse.redirect(dashUrl);
-      }
-    }
-    return NextResponse.next();
-  }
 
   let response = NextResponse.next({
     request: { headers: request.headers },
@@ -86,7 +70,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (pathname === '/login' && session) {
+  if (pathname === '/login' && session && !request.nextUrl.searchParams.has('error')) {
     const dashUrl = request.nextUrl.clone();
     dashUrl.pathname = '/dashboard';
     return NextResponse.redirect(dashUrl);

@@ -84,7 +84,7 @@ export function SettingsManager({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -161,20 +161,19 @@ export function SettingsManager({
                   <div className="text-xs text-slate-500">{p.email}</div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex w-full sm:w-auto items-center gap-2">
                   <Select
                     disabled={p.id === currentUserId}
                     value={p.role}
                     onChange={(e) =>
                       updateProfile(p.id, { role: e.target.value as UserRole })
                     }
-                    className="h-8 w-36 text-xs"
+                    className="flex-1 sm:w-36 text-xs"
                   >
                     <option value="owner_admin">Owner / Admin</option>
                     <option value="employee">Employee</option>
                   </Select>
                   <Button
-                    size="sm"
                     variant={p.is_active ? 'outline' : 'secondary'}
                     disabled={p.id === currentUserId}
                     onClick={() => updateProfile(p.id, { is_active: !p.is_active })}

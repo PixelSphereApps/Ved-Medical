@@ -141,10 +141,10 @@ export function HospitalCatalogueControls({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0">
+          <div className="space-y-1">
             <CardTitle>QR Catalogue Settings</CardTitle>
             <CardDescription>
               Control public access, custom title, and QR link status.

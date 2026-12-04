@@ -111,7 +111,7 @@ export default async function HospitalDetailPage({
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {hosp.name}

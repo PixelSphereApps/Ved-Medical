@@ -16,7 +16,7 @@ export function BrandLogo({
     <div className={cn('flex items-center gap-2.5', className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logo.png"
+        src="/brand/logo-transparent.png"
         alt="Medicine Sphere Logo"
         className="h-9 w-9 shrink-0 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shadow-2xs"
       />

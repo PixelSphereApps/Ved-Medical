@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { jsPDF } from 'jspdf';
 import {
@@ -68,7 +67,6 @@ export function QrCataloguesManager({
   initialHospitals: HospitalWithQr[];
   appUrl: string;
 }) {
-  const router = useRouter();
   const [hospitals, setHospitals] = useState<HospitalWithQr[]>(initialHospitals);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -207,7 +205,7 @@ export function QrCataloguesManager({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Search hospital name or code..."
             value={search}
@@ -233,15 +231,15 @@ export function QrCataloguesManager({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredHospitals.map((h) => {
         const cat = h.catalogue;
         const url = cat ? getCatalogueUrl(cat.public_token) : '';
 
         return (
           <Card key={h.id}>
-            <CardHeader className="flex flex-row items-start justify-between gap-3">
-              <div>
+            <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+              <div className="space-y-1">
                 <CardTitle>{h.name}</CardTitle>
                 <CardDescription>
                   {h.hospital_code} &middot; {h.hospital_groups?.name ?? '—'}
